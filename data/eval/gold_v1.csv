@@ -5,7 +5,7 @@ G03,clear_positive,문의 답이 빠르고 친절해서 좋아요,POSITIVE,,서�
 G04,clear_positive,재질도 좋고 내구성도 좋아서 만족합니다,POSITIVE,,품질,
 G05,clear_positive,할인을 자주해서 가성비 좋게 구매할 수 있어서 좋아요,POSITIVE,,가격,
 G06,clear_negative,산 다음 날 더 싸게 할인해서 실망했어요,NEGATIVE,0.7,가격,
-G07,clear_negative,사이즈가 표기와 달라서 교환 부탁드려요,NEGATIVE,0.5,서비스,
+G07,clear_negative,사이즈가 표기와 달라서 교환 부탁드려요,NEGATIVE,0.5,품질 ,"11/22 가이드 기준 재확인, 서비스→품질"
 G08,clear_negative,문의 했는데 답이 없음 몇 번째 문의인데,NEGATIVE,1,서비스,
 G09,clear_negative,주문한 것과 다른 물건이 왔어요 물건 다시 확인해주세요,NEGATIVE,0.5,배송,
 G10,clear_negative,배송비가 생각보다 비싸네요 조금 아쉽네요,NEGATIVE,0.3,가격,
@@ -15,9 +15,9 @@ G13,clear_neutral,물어볼게 있어서 그런데 전화 상담은 어디서 �
 G14,clear_neutral,쿠폰이랑 할인을 같이 쓸 수 있나요,NEUTRAL,,가격,
 G15,clear_neutral,니트를 세탁기에 돌려도 되나요,NEUTRAL,,품질,
 G16,mixed,옷 재질이 좋아요 하지만 생각보다 늦게 도착했어요,NEGATIVE,0.3,배송,
-G17,mixed,가격이 저렴해서 가성비로 좋은데 며칠 쓰고 고장이 났어요,NEGATIVE,0.5,가격,
+G17,mixed,가격이 저렴해서 가성비로 좋은데 며칠 쓰고 고장이 났어요,NEGATIVE,0.5,품질,"11/22 가이드 기준 재확인, 가격→품질"
 G18,mixed,배송이 빨랐지만 문의 답변이 좀 늦었어요,NEGATIVE,0.5,서비스,
-G19,mixed,상담원이 친절했지만 받은 물건이 사진과 달라요,NEGATIVE,0.7,서비스,
+G19,mixed,상담원이 친절했지만 받은 물건이 사진과 달라요,NEGATIVE,0.7,품질,"11/22 가이드 기준 재확인, 서비스→품질"
 G20,sarcasm,문의를 넣었는데 일주일동안 답이 없네요 응대가 참 빠르네요,NEGATIVE,0.5,서비스,
 G21,sarcasm,한정판이라고 할인해서 구매 했는데 다음날에도 한정판 이라고 떠서 덕분에 비싸게 구매했습니다,NEGATIVE,0.5,가격,
 G22,sarcasm,물건이 하루만에 부서졌어요 참 튼튼하네요,NEGATIVE,0.5,품질,
