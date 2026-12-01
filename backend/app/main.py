@@ -12,15 +12,17 @@ from fastapi.staticfiles import StaticFiles
 
 from app.business.services.demo_data import load_demo_feedback
 from app.infra.config import get_settings
-from app.persistence.database import SessionLocal, init_db
+from app.persistence.database import SessionLocal, db_kind, init_db
 from app.presentation.routers import auth, dashboard, drafts, feedbacks
 
 logging.basicConfig(level=logging.INFO)
+log = logging.getLogger(__name__)
 settings = get_settings()
 
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
+    log.info("사용 DB: %s", db_kind())
     init_db()  # 테이블 생성 + grade_weights/topics/users 시드
     if settings.demo_data:
         with SessionLocal() as db:
