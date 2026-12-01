@@ -43,8 +43,18 @@ def make_csv(n: int, offset: int = 0) -> bytes:
     return out.getvalue().encode("utf-8")
 
 
-def start_server(tmp: Path, use_ai: bool = False) -> subprocess.Popen:
-    db_url = f"sqlite:///{(tmp / 'perf.db').as_posix()}"
+def reset_server_db(url: str) -> None:
+    """서버 DB(PostgreSQL)로 측정할 때 이전 측정 데이터를 비운다. 운영 DB 보호를 위해 이름이 _test 로 끝나야 한다."""
+    if not url.split("?")[0].endswith("_test"):
+        sys.exit("--db-url 의 DB 이름은 _test 로 끝나야 합니다 (측정 전에 테이블을 지웁니다).")
+    os.environ["FEEDBACKCARE_DB_URL"] = url
+    from app.persistence import models  # noqa: F401 - 매핑 등록
+    from app.persistence.database import Base, engine
+    Base.metadata.drop_all(engine)
+
+
+def start_server(tmp: Path, use_ai: bool = False, server_db: str = "") -> subprocess.Popen:
+    db_url = server_db or f"sqlite:///{(tmp / 'perf.db').as_posix()}"
     env = {**os.environ, "FEEDBACKCARE_DB_URL": db_url, "FEEDBACKCARE_DEMO_DATA": "0"}
     if not use_ai:
         env["FEEDBACKCARE_AI_API_KEY"] = ""  # 키가 없으면 규칙 기반으로 측정
@@ -110,11 +120,14 @@ def main() -> None:
     ap = argparse.ArgumentParser(description="NFR-02 성능 측정")
     ap.add_argument("--out", type=Path)
     ap.add_argument("--ai", type=int, metavar="N", help="실제 AI 로 N건 분석 시간만 측정 (.env 의 키 사용, 비용 발생)")
+    ap.add_argument("--db-url", default="", help="임시 SQLite 대신 서버 DB(PostgreSQL, 이름이 _test 로 끝남)로 측정")
     args = ap.parse_args()
     if args.ai:
         return measure_ai(args.ai, args.out)
+    if args.db_url:
+        reset_server_db(args.db_url)
     with tempfile.TemporaryDirectory(prefix="feedbackcare-perf-") as d:
-        proc = start_server(Path(d))
+        proc = start_server(Path(d), server_db=args.db_url)
         try:
             with httpx.Client(base_url=BASE, timeout=120) as c:
                 tok = c.post("/api/auth/login", json={"login_id": "agent1", "password": "agent1234"}).json()["token"]
@@ -165,7 +178,8 @@ def main() -> None:
         row("목록 조회 + 필터(부정·긴급)", filt, LIMIT_QUERY),
     ]
     rep = (f"# 성능 측정 보고서 (NFR-02)\n\n- 측정 시각: {datetime.now():%Y-%m-%d %H:%M}\n"
-           "- 환경: 로컬 uvicorn 1프로세스, 임시 SQLite, 규칙 기반 분석(AI 키 없음), 가상 데이터\n\n"
+           f"- 환경: 로컬 uvicorn 1프로세스, {'로컬 PostgreSQL' if args.db_url else '임시 SQLite'}, "
+           "규칙 기반 분석(AI 키 없음), 가상 데이터\n\n"
            "| 항목 | 측정값 | 기준 | 판정 |\n|---|---|---|---|\n" + "\n".join(rows) + "\n")
     print("\n" + rep)
     path = args.out or ROOT / "data" / "eval" / f"perf_{datetime.now():%Y%m%d_%H%M}.md"
