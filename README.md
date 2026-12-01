@@ -5,7 +5,7 @@
 핵심 비즈니스 로직(우선순위 공식, 상태 전이, CSV 검증, 분석 파이프라인)은 실제로 동작하며,
 외부 AI 연동은 스텁(Adapter)으로 두고 규칙 기반 분석기/템플릿으로 대체(fallback)합니다.
 
-- Backend: FastAPI + SQLAlchemy 2 + SQLite
+- Backend: FastAPI + SQLAlchemy 2 + SQLite(로컬 기본) / PostgreSQL(배포 시 `FEEDBACKCARE_DB_URL`)
 - Frontend: React (Vite, JS/JSX), axios, 순수 CSS
 
 ## 1. 폴더 구조
@@ -161,8 +161,14 @@ Render로 배포하는 순서
 
 주의
 - 무료 플랜은 15분 동안 접속이 없으면 잠들고, 다음 접속 때 깨어나는 데 30초~1분이 걸린다. 시연 직전에 한 번 열어 둔다.
-- 무료 플랜의 SQLite 파일은 재배포·재시작 때 초기화된다. 시연 데이터는 재시작할 때마다 데모 데이터로 다시 채워진다.
+- `FEEDBACKCARE_DB_URL`을 비워 두면 컨테이너 안의 SQLite 파일을 쓰며, 이 파일은 재배포·재시작 때 초기화된다(시연 데이터는 데모 데이터로 다시 채워진다). 데이터를 보존하려면 아래 "PostgreSQL 연결"을 쓴다.
 - 공개 주소에서는 누구나 테스트 계정(`seed.py`)으로 로그인할 수 있다. 실제 개인정보는 절대 넣지 않는다 (가상 데이터만).
+
+PostgreSQL 연결 (데이터 보존, 시연·운영용)
+1. Render **New → PostgreSQL**로 DB를 만든다. 웹 서비스(feedbackcare)와 **같은 지역**으로 해야 응답이 느려지지 않는다. 무료 DB는 만료 정책이 있으니 생성 화면의 만료일을 확인한다.
+2. DB 페이지의 **Internal Database URL**을 복사해 웹 서비스 → Environment의 `FEEDBACKCARE_DB_URL`에 붙여 넣는다 (저장소·대화·문서에 붙이지 않는다). `postgres://`로 시작해도 서버가 `postgresql+psycopg://`로 바꿔 쓴다.
+3. 저장하면 재배포되고, 시작할 때 테이블 12개와 시드(계정·등급 가중치·주제)가 자동 생성된다. `FEEDBACKCARE_DEMO_DATA=1`이면 **DB가 비어 있을 때만** 가상 피드백 20건을 넣는다. 데이터가 남아 있는 DB는 다시 채우지 않으므로, 시연 직전에 초기화하려면 업로드 화면에서 `data/sample_feedback.csv`를 다시 올린다.
+4. 로컬에서 PostgreSQL로 테스트: `FEEDBACKCARE_TEST_DB_URL=postgresql://사용자:비밀번호@localhost:5432/feedbackcare_test` (DB 이름은 `_test`로 끝나야 하며, 테스트가 테이블을 지운다) 를 설정하고 `pytest`를 실행한다. 성능은 `python -m scripts.measure_performance --db-url <같은 주소>`로 잰다.
 
 로컬에서 배포 구성 확인 (서버 하나로 화면+API)
 ```bash

@@ -26,9 +26,18 @@ class Settings:
     data_dir: Path
 
 
+def normalize_db_url(url: str) -> str:
+    """Render 등이 주는 postgres:// · postgresql:// 주소를 설치된 드라이버(psycopg 3) 형식으로 바꾼다."""
+    for prefix in ("postgres://", "postgresql://"):
+        if url.startswith(prefix):
+            return "postgresql+psycopg://" + url[len(prefix):]
+    return url
+
+
 def get_settings() -> Settings:
     return Settings(
-        db_url=os.getenv("FEEDBACKCARE_DB_URL", f"sqlite:///{(BASE_DIR / 'feedbackcare.db').as_posix()}"),
+        db_url=normalize_db_url(
+            os.getenv("FEEDBACKCARE_DB_URL", f"sqlite:///{(BASE_DIR / 'feedbackcare.db').as_posix()}")),
         ai_api_key=os.getenv("FEEDBACKCARE_AI_API_KEY") or None,
         # 비용 최소화: 가장 저렴한 Claude Haiku 5.5 (입력 $0.10·출력 $0.50 / 100만 토큰). 품질이 부족하면 이 값만 바꾼다
         ai_model=os.getenv("FEEDBACKCARE_AI_MODEL", "claude-haiku-5-5"),

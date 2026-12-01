@@ -10,10 +10,12 @@ from app.infra.config import get_settings
 _settings = get_settings()
 _is_sqlite = _settings.db_url.startswith("sqlite")
 
-engine = create_engine(
-    _settings.db_url,
-    connect_args={"check_same_thread": False} if _is_sqlite else {},
-)
+if _is_sqlite:
+    engine = create_engine(_settings.db_url, connect_args={"check_same_thread": False})
+else:
+    # 서버 DB(PostgreSQL): 일괄 분석 작업 수(기본 8) + 요청 처리분을 감당하는 연결 풀.
+    # pool_pre_ping·pool_recycle: 무료 호스팅이 오래 놀던 연결을 끊어도 다음 요청이 실패하지 않게 한다.
+    engine = create_engine(_settings.db_url, pool_size=10, max_overflow=10, pool_pre_ping=True, pool_recycle=300)
 
 if _is_sqlite:
     @event.listens_for(engine, "connect")
