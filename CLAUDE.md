@@ -16,7 +16,7 @@
 | 프론트 빌드 | `frontend` | `npm run build` |
 
 작업을 끝내기 전에 위 검사 4개(테스트, ruff, lint, build)를 모두 통과시킨다.
-DB는 기본이 `backend/feedbackcare.db`(SQLite, 커밋 금지)이고, 배포 환경은 `FEEDBACKCARE_DB_URL`로 PostgreSQL을 쓴다(`postgres://` 주소는 `config.normalize_db_url`이 psycopg 형식으로 바꿈). PostgreSQL 테스트는 `FEEDBACKCARE_TEST_DB_URL`(DB 이름은 `_test`로 끝나야 함, 테이블을 지움)로 같은 pytest를 돌린다. DB 주소·비밀번호는 환경변수로만 다루고 커밋하지 않는다. 테이블 구조를 바꿨으면 이 파일을 지우고 재시작하면 시드(계정·등급 가중치·주제)와 함께 다시 만들어진다.
+DB는 기본이 `backend/feedbackcare.db`(SQLite, 커밋 금지)이고, 배포 환경은 `FEEDBACKCARE_DB_URL`로 PostgreSQL을 쓴다(`postgres://` 주소는 `config.normalize_db_url`이 psycopg 형식으로 바꿈). PostgreSQL 테스트는 `FEEDBACKCARE_TEST_DB_URL`(DB 이름은 `_test`로 끝나야 함, 테이블을 지움)로 같은 pytest를 돌린다. DB 주소·비밀번호는 환경변수로만 다루고 커밋하지 않는다. 환경변수 이름이 틀리면 오류 없이 SQLite로 대체되므로, 서버 시작 로그의 `사용 DB: postgresql`로 연결을 확인한다. 테이블 구조를 바꿨으면 이 파일을 지우고 재시작하면 시드(계정·등급 가중치·주제)와 함께 다시 만들어진다.
 
 ## 배포
 

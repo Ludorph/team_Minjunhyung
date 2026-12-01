@@ -31,6 +31,14 @@ class Base(DeclarativeBase):
     pass
 
 
+def db_kind() -> str:
+    """사용 중인 DB 종류(sqlite/postgresql). 주소·비밀번호는 노출하지 않는다.
+
+    DB 주소 환경변수 이름이 틀리면 오류 없이 SQLite 로 대체되므로, 시작 로그로 알 수 있게 한다.
+    """
+    return engine.dialect.name
+
+
 def get_db() -> Iterator[Session]:
     db = SessionLocal()
     try:
