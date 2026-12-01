@@ -74,9 +74,11 @@ DB는 기본이 `backend/feedbackcare.db`(SQLite, 커밋 금지)이고, 배포 �
 - 주요 프롬프트·응답 요지·채택/수정/폐기 이유·검증 결과를 주차별 AI 활용 로그에 기록한다.
 - 설계나 규칙이 바뀌면 같은 PR에서 이 파일과 `docs/coding-rules.md`, 시스템 설계서를 함께 갱신한다.
 
-## 설계서 v1.1과 코드 이름 대응 (13주차에 정리 예정)
+## 설계서 v1.1과 코드 이름 대응 (정리 완료: v1.2가 코드 이름을 따른다)
 
-| 설계서 v1.1 | 현재 코드 |
+14주차 팀 확인(체크리스트 3번)에서 "설계서를 코드 이름에 맞춘다"로 결정했다. `docs/04_설계/시스템_설계서_v1_2.docx`의 본문은 아래 오른쪽 이름을 쓰고, 그림 안에는 v1.1 표기가 남아 있다. 이 표는 v1.1 문서·그림을 볼 때만 참고한다.
+
+| 설계서 v1.1 | 현재 코드 (v1.2 본문) |
 |---|---|
 | `api/`, `service/`, `repository/`, `external/` | `presentation/`, `business/services/`, `persistence/`, `infra/` |
 | `ResponseState` | `FeedbackState` |
