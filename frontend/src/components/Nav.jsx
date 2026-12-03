@@ -1,6 +1,7 @@
 const ITEMS = [
   ['/dashboard', '대시보드'],
   ['/feedbacks', '피드백'],
+  ['/report', '주간 리포트'],
   ['/feedbacks/new', '직접 등록'],
   ['/upload', '일괄 업로드'],
 ]

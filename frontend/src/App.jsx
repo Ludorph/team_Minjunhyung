@@ -8,6 +8,7 @@ import FeedbackDetail from './pages/FeedbackDetail.jsx'
 import FeedbackNew from './pages/FeedbackNew.jsx'
 import Upload from './pages/Upload.jsx'
 import Accuracy from './pages/Accuracy.jsx'
+import WeeklyReport from './pages/WeeklyReport.jsx'
 import { navigate } from './router.js'
 
 function useHashRoute() {
@@ -59,6 +60,7 @@ export default function App() {
   else if (path === '/feedbacks/new') page = <FeedbackNew />
   else if ((m = path.match(/^\/feedbacks\/(\d+)$/))) page = <FeedbackDetail id={Number(m[1])} />
   else if (path === '/upload') page = <Upload />
+  else if (path === '/report') page = <WeeklyReport />
   else if (path === '/accuracy') page = user.role === 'ADMIN' ? <Accuracy /> : <p className="error">관리자 전용 화면입니다.</p>
   else page = <p>페이지를 찾을 수 없습니다.</p>
 

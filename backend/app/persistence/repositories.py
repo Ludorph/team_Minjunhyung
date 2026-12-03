@@ -138,6 +138,29 @@ class FeedbackRepository:
             .join(Feedback, Feedback.id == PriorityScore.feedback_id)
             .where(PriorityScore.is_urgent.is_(True), Feedback.status != "DONE")) or 0
 
+    def contents(self, sentiment: str | None = None, date_from: datetime | None = None,
+                 date_to: datetime | None = None) -> list[str]:
+        """피드백 본문만 가볍게 조회 (키워드 집계용, EX-08)."""
+        q = select(Feedback.content)
+        if sentiment:
+            q = (q.join(SentimentResult, SentimentResult.feedback_id == Feedback.id)
+                 .where(SentimentResult.label == sentiment))
+        if date_from:
+            q = q.where(Feedback.written_at >= date_from)
+        if date_to:
+            q = q.where(Feedback.written_at < date_to)
+        return list(self.db.scalars(q))
+
+    def repeat_complaint_customer_ids(self, since: datetime, min_count: int) -> set[int]:
+        """since 이후 부정 피드백이 min_count 건 이상인 고객 id (EX-04, 쿼리 1회)."""
+        rows = self.db.scalars(
+            select(Feedback.customer_id)
+            .join(SentimentResult, SentimentResult.feedback_id == Feedback.id)
+            .where(Feedback.customer_id.is_not(None), SentimentResult.label == "NEGATIVE",
+                   Feedback.written_at >= since)
+            .group_by(Feedback.customer_id).having(func.count() >= min_count))
+        return set(rows)
+
     def daily_sentiment(self) -> list[tuple[str, str, int]]:
         day = func.date(Feedback.written_at)
         rows = self.db.execute(

@@ -9,11 +9,13 @@ export function StatusBadge({ status }) {
   return <span className={`badge st-${status}`}>{LABELS[status]}</span>
 }
 
+const TAG_CLASS = { 긴급: 'urgent', VIP: 'vip', '반복 불만': 'repeat' }
+
 export function Tags({ tags }) {
   return (
     <>
       {tags.map((t) => (
-        <span key={t} className={`tag ${t === '긴급' ? 'urgent' : 'vip'}`}>{t}</span>
+        <span key={t} className={`tag ${TAG_CLASS[t] || 'vip'}`}>{t}</span>
       ))}
     </>
   )
@@ -84,5 +86,25 @@ export function TrendLegend() {
       <span><i className="trend-stack-key NEUTRAL" />중립</span>
       <span><i className="trend-stack-key NEGATIVE" />부정</span>
     </div>
+  )
+}
+
+// EX-08: 주제 키워드 사전 기준 등장 횟수 막대
+export function KeywordChart({ rows }) {
+  if (rows === null) return <p className="loading">불러오는 중</p>
+  if (rows.length === 0) return <p className="empty">표시할 키워드가 없습니다.</p>
+  const max = Math.max(1, ...rows.map((r) => r.count))
+  return (
+    <ul className="bars keywords">
+      {rows.map((r) => (
+        <li key={r.keyword}>
+          <span className="bar-label">{r.keyword}<small className="muted"> {r.topic}</small></span>
+          <span className="bar-track">
+            <span className="bar kw" style={{ width: `${(r.count / max) * 100}%` }} />
+          </span>
+          <span className="bar-value">{r.count}</span>
+        </li>
+      ))}
+    </ul>
   )
 }

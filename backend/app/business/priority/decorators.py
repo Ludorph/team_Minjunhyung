@@ -55,11 +55,23 @@ class VipTagDecorator(TagDecorator):
     tag = "VIP"
 
 
-def decorate(priority: PriorityScore | None, grade: str | None) -> PriorityItem:
-    """점수·등급에 따라 데코레이터를 조합한다."""
+class RepeatComplaintTagDecorator(TagDecorator):
+    """Decorator 패턴의 ConcreteDecorator: 반복 불만 태그 (EX-04)."""
+    tag = "반복 불만"
+
+
+# EX-04: 같은 고객이 최근 30일 안에 부정 피드백을 3건 이상 남기면 반복 불만으로 본다
+REPEAT_WINDOW_DAYS = 30
+REPEAT_MIN_NEGATIVE = 3
+
+
+def decorate(priority: PriorityScore | None, grade: str | None, repeat_complaint: bool = False) -> PriorityItem:
+    """점수·등급·반복 불만 여부에 따라 데코레이터를 조합한다."""
     item: PriorityItem = BasePriorityItem(priority)
     if priority is not None and priority.is_urgent:
         item = UrgentTagDecorator(item)
     if grade == "VIP":
         item = VipTagDecorator(item)
+    if repeat_complaint:
+        item = RepeatComplaintTagDecorator(item)
     return item

@@ -39,9 +39,11 @@ def list_feedbacks(
     urgent: bool | None = None,
     db: Session = Depends(get_db), _: User = Depends(get_current_user),
 ):
-    items = FeedbackService(db).search(status=status, sentiment=sentiment, topic=topic,
-                                       date_from=date_from, date_to=date_to, urgent=urgent)
-    return [FeedbackOut.of(fb) for fb in items]
+    svc = FeedbackService(db)
+    items = svc.search(status=status, sentiment=sentiment, topic=topic,
+                       date_from=date_from, date_to=date_to, urgent=urgent)
+    repeat = svc.repeat_customer_ids()
+    return [FeedbackOut.of(fb, repeat) for fb in items]
 
 
 @router.post("", response_model=FeedbackOut, status_code=201)
@@ -53,7 +55,7 @@ def create_feedback(body: FeedbackCreate, background: BackgroundTasks,
     except ValueError as e:
         raise HTTPException(422, str(e)) from None
     background.add_task(run_analysis_task, [fb.id])
-    return FeedbackOut.of(fb)
+    return FeedbackOut.of(fb)  # 분석 전이라 반복 불만 태그는 분석 후 목록에서 붙는다
 
 
 @router.post("/upload", response_model=UploadResult, status_code=202)
@@ -85,7 +87,8 @@ def batch_status(batch_id: int, db: Session = Depends(get_db), _: User = Depends
 
 @router.get("/{feedback_id}", response_model=FeedbackDetailOut)
 def get_feedback(feedback_id: int, db: Session = Depends(get_db), _: User = Depends(get_current_user)):
-    return FeedbackDetailOut.of(_get_or_404(FeedbackService(db), feedback_id))
+    svc = FeedbackService(db)
+    return FeedbackDetailOut.of(_get_or_404(svc, feedback_id), svc.repeat_customer_ids())
 
 
 @router.patch("/{feedback_id}/status", response_model=FeedbackDetailOut)
@@ -97,7 +100,7 @@ def change_status(feedback_id: int, body: StatusChange, db: Session = Depends(ge
         fb = svc.change_status(feedback_id, body.action, user)
     except InvalidTransitionError as e:
         raise HTTPException(409, str(e)) from None
-    return FeedbackDetailOut.of(fb)
+    return FeedbackDetailOut.of(fb, svc.repeat_customer_ids())
 
 
 @router.post("/{feedback_id}/analyze", response_model=FeedbackDetailOut)
@@ -105,7 +108,7 @@ def reanalyze(feedback_id: int, db: Session = Depends(get_db), _: User = Depends
     svc = FeedbackService(db)
     _get_or_404(svc, feedback_id)
     AnalysisService(db).analyze(feedback_id)
-    return FeedbackDetailOut.of(svc.get(feedback_id))
+    return FeedbackDetailOut.of(svc.get(feedback_id), svc.repeat_customer_ids())
 
 
 @router.put("/{feedback_id}/gold-label", status_code=204)

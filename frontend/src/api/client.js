@@ -48,6 +48,10 @@ export const api = {
 
   dashboard: () => data(http.get('/dashboard/summary')),
   accuracy: () => data(http.get('/dashboard/accuracy')),
+  keywords: (sentiment) => data(http.get('/dashboard/keywords', { params: { sentiment: sentiment || undefined } })),
+  weeklyReport: (end) => data(http.get('/dashboard/weekly-report', { params: { end: end || undefined } })),
+  weeklyReportCsv: (end) =>
+    http.get('/dashboard/weekly-report.csv', { params: { end: end || undefined }, responseType: 'blob' }).then((r) => r.data),
 }
 
 export const LABELS = {
