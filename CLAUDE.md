@@ -42,11 +42,17 @@ DB는 기본이 `backend/feedbackcare.db`(SQLite, 커밋 금지)이고, 배포 �
 | Strategy | `business/analyzers/` | 감정 분석기 `LLMSentimentAnalyzer` ↔ `RuleBasedSentimentAnalyzer` |
 | Strategy | `business/priority/calculator.py` | `PriorityRule` (`WeightedProductRule` 기본, `WeightedSumRule` 대안) |
 | Strategy | `business/response/strategies.py` | 답변 톤 `Apology/Guidance/ThanksStrategy`, `StrategySelector` |
-| Decorator | `business/priority/decorators.py` | `UrgentTagDecorator`(긴급), `VipTagDecorator`(VIP) |
+| Decorator | `business/priority/decorators.py` | `UrgentTagDecorator`(긴급), `VipTagDecorator`(VIP), `RepeatComplaintTagDecorator`(반복 불만, EX-04: 같은 고객 30일 내 부정 3건 이상, 목록 전체 1회 집계) |
 | State | `business/state/feedback_state.py` | `PendingState → InProgressState → DoneState`, 완료 후 재오픈 |
 | Adapter | `infra/ai_client.py` | `AIClient`, `ExternalLLMAdapter` (Claude API) |
 
 새 분석기·규칙·톤·태그·상태는 기존 클래스를 고치지 않고 클래스를 추가한다.
+
+## 선택 기능 위치 (EX-04·07·08)
+
+- EX-04 반복 불만 태그: `decorators.py`의 `RepeatComplaintTagDecorator`, 집계는 `FeedbackRepository.repeat_complaint_customer_ids`.
+- EX-08 키워드 분석: `analyzers/topic_classifier.py`의 `keyword_counts`(주제 키워드 사전 기준), API `GET /api/dashboard/keywords`, 대시보드 카드.
+- EX-07 주간 리포트: `services/report_service.py`, API `GET /api/dashboard/weekly-report(.csv)`, 화면 `pages/WeeklyReport.jsx`. 마지막 날 기준 7일 vs 직전 7일.
 
 ## 업무 규칙 (바꾸려면 요구사항 정의서부터 수정)
 

@@ -1,16 +1,23 @@
 // S02 대시보드: 감정·주제·상태 집계, 긴급 건수, 일별 추이
 import { useEffect, useState } from 'react'
 import { api } from '../api/client.js'
-import { BarList, TrendChart, TrendLegend } from '../components/Badges.jsx'
+import { BarList, KeywordChart, TrendChart, TrendLegend } from '../components/Badges.jsx'
 import { navigate } from '../router.js'
 
 export default function Dashboard() {
   const [d, setD] = useState(null)
   const [error, setError] = useState('')
+  const [kwSentiment, setKwSentiment] = useState('')
+  const [keywords, setKeywords] = useState(null)
 
   useEffect(() => {
     api.dashboard().then(setD).catch((e) => setError(e.message))
   }, [])
+
+  // EX-08: 키워드 분석은 대시보드 집계와 따로 불러와, 실패해도 대시보드는 표시한다
+  useEffect(() => {
+    api.keywords(kwSentiment).then(setKeywords).catch(() => setKeywords([]))
+  }, [kwSentiment])
 
   // UC-05 E1: 통계 조회 실패 시 안내
   if (error) return <p className="error">데이터 조회 지연: {error}</p>
@@ -41,6 +48,18 @@ export default function Dashboard() {
           <TrendLegend />
         </div>
         <TrendChart rows={d.daily_trend} />
+      </section>
+
+      <section className="card">
+        <div className="card-head">
+          <h3>자주 나오는 키워드</h3>
+          <select value={kwSentiment} onChange={(e) => setKwSentiment(e.target.value)} aria-label="키워드 감정 필터">
+            <option value="">전체 피드백</option>
+            <option value="NEGATIVE">부정 피드백만</option>
+            <option value="POSITIVE">긍정 피드백만</option>
+          </select>
+        </div>
+        <KeywordChart rows={keywords} />
       </section>
 
       <div className="grid">

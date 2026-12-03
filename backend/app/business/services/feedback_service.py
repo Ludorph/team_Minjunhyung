@@ -2,11 +2,11 @@
 import csv
 import io
 from dataclasses import dataclass, field
-from datetime import datetime
+from datetime import datetime, timedelta
 
 from sqlalchemy.orm import Session
 
-from app.business.priority.decorators import decorate
+from app.business.priority.decorators import REPEAT_MIN_NEGATIVE, REPEAT_WINDOW_DAYS, decorate
 from app.business.state.feedback_state import apply_transition
 from app.persistence.models import (
     SOURCES,
@@ -140,9 +140,15 @@ class FeedbackService:
     def search(self, **filters) -> list[Feedback]:
         return self.feedbacks.search(**filters)
 
+    def repeat_customer_ids(self, now: datetime | None = None) -> set[int]:
+        """반복 불만 고객 id 집합 (EX-04). 목록 전체에 한 번만 계산해 건별 쿼리를 피한다."""
+        since = (now or datetime.now()) - timedelta(days=REPEAT_WINDOW_DAYS)
+        return self.feedbacks.repeat_complaint_customer_ids(since, REPEAT_MIN_NEGATIVE)
+
     @staticmethod
-    def tags_for(fb: Feedback) -> list[str]:
-        return decorate(fb.priority, fb.grade).tags()
+    def tags_for(fb: Feedback, repeat_ids: set[int] | frozenset[int] = frozenset()) -> list[str]:
+        repeat = (fb.customer_id in repeat_ids and fb.sentiment is not None and fb.sentiment.label == "NEGATIVE")
+        return decorate(fb.priority, fb.grade, repeat).tags()
 
     def batch_status(self, batch_id: int) -> tuple[UploadBatch, int]:
         b = self.batches.get(batch_id)

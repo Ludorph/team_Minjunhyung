@@ -1,5 +1,5 @@
 """요청/응답 DTO (pydantic)."""
-from datetime import datetime
+from datetime import date, datetime
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -94,7 +94,7 @@ class FeedbackOut(BaseModel):
     tags: list[str]
 
     @classmethod
-    def of(cls, fb: Feedback) -> "FeedbackOut":
+    def of(cls, fb: Feedback, repeat_ids: set[int] | frozenset[int] = frozenset()) -> "FeedbackOut":
         return cls(
             id=fb.id, content=fb.content, source=fb.source, written_at=fb.written_at,
             status=fb.status, status_label=STATUS_LABELS[fb.status],
@@ -103,7 +103,7 @@ class FeedbackOut(BaseModel):
             sentiment=SentimentOut.model_validate(fb.sentiment) if fb.sentiment else None,
             topics=fb.topic_names,
             priority=PriorityOut.model_validate(fb.priority) if fb.priority else None,
-            tags=FeedbackService.tags_for(fb),
+            tags=FeedbackService.tags_for(fb, repeat_ids),
         )
 
 
@@ -112,8 +112,8 @@ class FeedbackDetailOut(FeedbackOut):
     histories: list[HistoryOut]
 
     @classmethod
-    def of(cls, fb: Feedback) -> "FeedbackDetailOut":
-        base = FeedbackOut.of(fb).model_dump()
+    def of(cls, fb: Feedback, repeat_ids: set[int] | frozenset[int] = frozenset()) -> "FeedbackDetailOut":
+        base = FeedbackOut.of(fb, repeat_ids).model_dump()
         return cls(**base,
                    drafts=[DraftOut.model_validate(d) for d in fb.drafts],
                    histories=[HistoryOut.model_validate(h) for h in fb.histories])
@@ -180,3 +180,39 @@ class AccuracyReport(BaseModel):
     sentiment_accuracy: float | None
     topic_accuracy: float | None
     items: list[dict]
+
+
+# ---------- 키워드 분석(EX-08)·주간 리포트(EX-07) ----------
+class KeywordCount(BaseModel):
+    keyword: str
+    topic: str
+    count: int
+
+
+class UrgentItem(BaseModel):
+    id: int
+    customer_name: str | None
+    content: str
+    score: float
+
+
+class TopicCount(BaseModel):
+    topic: str
+    count: int
+
+
+class WeeklyReport(BaseModel):
+    start: date
+    end: date
+    generated_at: datetime
+    total: int
+    prev_total: int
+    sentiment: dict[str, int]
+    prev_sentiment: dict[str, int]
+    negative_ratio: float | None
+    status: dict[str, int]
+    done_ratio: float | None
+    urgent_count: int
+    topics: list[TopicCount]
+    keywords: list[KeywordCount]
+    top_urgent: list[UrgentItem]

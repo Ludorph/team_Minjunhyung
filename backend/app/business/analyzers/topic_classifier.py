@@ -21,3 +21,15 @@ class TopicClassifier:
             return {OTHER: 1.0}
         total = sum(hits.values())
         return {t: round(n / total, 2) for t, n in sorted(hits.items(), key=lambda x: -x[1])}
+
+
+def keyword_counts(texts: list[str], keywords: dict[str, list[str]] | None = None) -> list[dict]:
+    """주제 키워드 사전의 키워드별 등장 횟수 (EX-08). 많이 나온 순, 0회는 제외한다."""
+    keywords = keywords or DEFAULT_TOPIC_KEYWORDS
+    rows = []
+    for topic, kws in keywords.items():
+        for k in kws:
+            n = sum(t.count(k) for t in texts)
+            if n:
+                rows.append({"keyword": k, "topic": topic, "count": n})
+    return sorted(rows, key=lambda r: (-r["count"], r["keyword"]))
