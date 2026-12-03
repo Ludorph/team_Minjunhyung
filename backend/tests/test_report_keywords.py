@@ -56,3 +56,25 @@ def test_weekly_report_csv_download(client, agent_headers):
     assert r.content.startswith(b"\xef\xbb\xbf")  # 엑셀용 BOM
     assert "전체 건수" in r.content.decode("utf-8-sig")
     assert client.get("/api/dashboard/weekly-report.csv").status_code == 401
+
+
+def test_keywords_default_is_top_ten(client, agent_headers):
+    text = "배송이 늦고 포장이 엉망 불량 고장 가격 비싸 환불 상담 불친절 응대 품질 최악 실망"
+    for _ in range(3):
+        _add(client, agent_headers, text, 0)
+    rows = client.get("/api/dashboard/keywords?sentiment=NEGATIVE", headers=agent_headers).json()
+    assert len(rows) == 10
+
+
+def test_weekly_report_matches_db_aggregation(client, agent_headers):
+    """EX-07 수용 기준: 리포트 수치와 DB 집계(피드백 목록)가 일치."""
+    r = client.get(f"/api/dashboard/weekly-report?end={TODAY}", headers=agent_headers).json()
+    start = datetime.combine(date.fromisoformat(r["start"]), datetime.min.time())
+    end = start + timedelta(days=7)
+    items = [i for i in client.get("/api/feedbacks", headers=agent_headers).json()
+             if start <= datetime.fromisoformat(i["written_at"]) < end]
+    assert r["total"] == len(items)
+    for label in ("POSITIVE", "NEUTRAL", "NEGATIVE"):
+        assert r["sentiment"][label] == sum(1 for i in items if i["sentiment"] and i["sentiment"]["label"] == label)
+    assert r["urgent_count"] == sum(1 for i in items if "긴급" in i["tags"])
+    assert r["status"]["PENDING"] == sum(1 for i in items if i["status"] == "PENDING")

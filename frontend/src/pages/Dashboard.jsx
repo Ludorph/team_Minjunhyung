@@ -7,7 +7,7 @@ import { navigate } from '../router.js'
 export default function Dashboard() {
   const [d, setD] = useState(null)
   const [error, setError] = useState('')
-  const [kwSentiment, setKwSentiment] = useState('')
+  const [kwSentiment, setKwSentiment] = useState('NEGATIVE') // EX-08: 기본은 부정 피드백의 상위 키워드 10개
   const [keywords, setKeywords] = useState(null)
 
   useEffect(() => {
@@ -52,11 +52,11 @@ export default function Dashboard() {
 
       <section className="card">
         <div className="card-head">
-          <h3>자주 나오는 키워드</h3>
+          <h3>자주 나오는 키워드 (상위 10)</h3>
           <select value={kwSentiment} onChange={(e) => setKwSentiment(e.target.value)} aria-label="키워드 감정 필터">
+            <option value="NEGATIVE">부정 피드백</option>
             <option value="">전체 피드백</option>
-            <option value="NEGATIVE">부정 피드백만</option>
-            <option value="POSITIVE">긍정 피드백만</option>
+            <option value="POSITIVE">긍정 피드백</option>
           </select>
         </div>
         <KeywordChart rows={keywords} />

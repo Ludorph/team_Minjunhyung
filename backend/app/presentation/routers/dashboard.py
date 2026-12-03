@@ -20,7 +20,7 @@ def summary(db: Session = Depends(get_db), _: User = Depends(get_current_user)):
 
 @router.get("/keywords", response_model=list[KeywordCount])
 def keywords(sentiment: str | None = Query(None, description="POSITIVE/NEUTRAL/NEGATIVE, 생략하면 전체"),
-             limit: int = Query(15, ge=1, le=50),
+             limit: int = Query(10, ge=1, le=50),
              db: Session = Depends(get_db), _: User = Depends(get_current_user)):
     """EX-08 키워드 분석: 주제 키워드 사전 기준 등장 횟수 상위."""
     if sentiment and sentiment not in SentimentLabel.ALL:

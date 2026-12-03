@@ -30,7 +30,7 @@ class DashboardService:
             "daily_trend": [{"date": d, **counts} for d, counts in sorted(trend.items())],
         }
 
-    def keywords(self, sentiment: str | None = None, limit: int = 15) -> list[dict]:
+    def keywords(self, sentiment: str | None = None, limit: int = 10) -> list[dict]:
         """키워드 분석 시각화(EX-08): 주제 키워드 사전 기준 등장 횟수 상위."""
         return keyword_counts(self.feedbacks.contents(sentiment))[:limit]
 
