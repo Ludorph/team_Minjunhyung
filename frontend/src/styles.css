@@ -270,7 +270,8 @@ code { font-family: ui-monospace, Consolas, monospace; font-size: 12px; color: v
 
 /* EX-08 키워드, EX-07 주간 리포트 */
 .bar.kw { background: var(--brand); }
-.bars.keywords .bar-label { width: 120px; }
+.bars.keywords li { grid-template-columns: 190px 1fr 32px; }
+.bars.keywords .bar-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .stat small.up { color: var(--red); }
 .stat small.down { color: var(--blue); }
 .plain { list-style: none; margin: 0; padding: 0; }
